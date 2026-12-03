@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="cartilla.css">
 <script src="config.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" defer></script>
-<script src="cartilla-utils.js" defer></script><script src="cartilla.js" defer></script>
+<script src="cartilla-utils.js" defer></script><script src="adopciones.js" defer></script><script src="cartilla.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -18,7 +18,7 @@
 <div id="app-message" class="notice" role="status" aria-live="polite" hidden></div>
 <noscript><p class="notice">Activa JavaScript para consultar tus mascotas.</p></noscript>
 <section id="auth-panel" class="auth-panel" aria-labelledby="auth-title">
-<div><p class="eyebrow">BIENVENIDO A HUELLITAS</p><h2 id="auth-title">Entra a tu cuenta</h2><p>Tu información te acompaña, incluso cuando cambias de dispositivo.</p><ul class="auth-benefits"><li>Una ficha para cada mascota</li><li>Vacunas, consultas y registro de peso</li><li>Fotos y documentos en el mismo lugar</li></ul></div>
+<div><p class="eyebrow">BIENVENIDO A HUELLITAS</p><h2 id="auth-title">Entra a tu cuenta</h2><p>Tu información te acompaña, incluso cuando cambias de dispositivo.</p><ul class="auth-benefits"><li>Una ficha para cada mascota</li><li>Vacunas, consultas y registro de peso</li><li>Fotos, documentos y anuncios de adopción</li></ul></div>
 <div class="form-card">
 <div id="auth-choices" class="segmented" role="group" aria-label="Acceso a tu cuenta"><button type="button" data-auth="login" aria-pressed="true">Iniciar sesión</button><button type="button" data-auth="signup" aria-pressed="false">Crear cuenta</button></div>
 <form id="auth-form"><fieldset id="auth-fields" disabled>
@@ -29,10 +29,23 @@
 <p class="small">Las fechas y notas son las que tú registras. Conserva también los comprobantes del veterinario.</p></div></section>
 <section id="account-panel" hidden aria-label="Mis mascotas y cartillas">
 <div class="account-toolbar"><p>Tu cuenta: <strong id="account-email"></strong></p><div class="actions"><button id="refresh" type="button" class="secondary">Actualizar</button><button id="logout" type="button" class="text-link">Cerrar sesión</button></div></div>
+<div class="account-tabs" aria-label="Secciones de tu cuenta"><button class="secondary" type="button" id="open-cartilla" aria-pressed="true">Mi cartilla</button><button class="secondary" type="button" id="open-adopciones" aria-pressed="false">Adopciones</button></div>
+<section id="adopciones" hidden aria-labelledby="adopcion-titulo">
+<div class="adopt-intro"><div><h2 id="adopcion-titulo">En busca de hogar</h2><p>Conoce a los compañeros en adopción o publica un anuncio para encontrarles familia.</p></div><button class="button" id="new-ad" type="button">Publicar mascota</button></div>
+<form id="ad-form" class="form-card" hidden><h3>Nuevo anuncio de adopción</h3><div class="form-grid">
+<label>Nombre de la mascota<input name="nombre" maxlength="60" required></label><label>Especie<select name="especie"><option>Gato</option><option>Perro</option><option>Otra</option></select></label>
+<label>Ciudad o zona<input name="zona" placeholder="Ej. Tijuana, Zona Río" maxlength="80" required></label><label>Contacto para la adopción<input name="contacto" placeholder="Correo o perfil de contacto" minlength="3" maxlength="100" required></label>
+<label class="span-all">Acerca de la mascota<textarea name="descripcion" rows="3" maxlength="600" placeholder="Edad aproximada, temperamento y qué hogar necesita" required></textarea></label>
+<label class="span-all">Foto (opcional)<input name="foto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP de hasta 5 MB. Se mostrará una miniatura cuadrada.</small></label></div>
+<p class="small">Las personas con cuenta podrán ver la foto y el contacto que escribas. Puedes tener hasta tres anuncios activos.</p>
+<div class="actions"><button class="button" type="submit">Publicar anuncio</button><button class="secondary" type="button" id="cancel-ad">Cancelar</button></div></form>
+<div class="adopt-tools"><label>Mostrar<select id="ad-filter"><option value="">Todas las especies</option><option>Gato</option><option>Perro</option><option>Otra</option></select></label><label class="archive-toggle"><input type="checkbox" id="ad-own"> Solo mis anuncios</label></div>
+<p role="status" id="ad-status"></p><div class="ad-grid" id="ad-list"></div><button type="button" id="ad-more" class="secondary" hidden>Ver más mascotas</button>
+</section><div id="cartilla-content">
 <div class="stats"><div><span id="stat-pets">0</span><p>Mascotas activas</p></div><div><span id="stat-pending">0</span><p>Cuidados pendientes</p></div><div><span id="stat-documents">0</span><p>Documentos guardados</p></div></div>
 <div class="workspace"><aside class="pet-sidebar"><div class="section-head"><h2>Mis mascotas</h2><button id="add-pet" type="button" class="secondary">+ Agregar</button></div><label class="archive-toggle"><input id="show-archived" type="checkbox"> Ver archivadas</label><div id="pet-list" class="pet-list"></div></aside><div id="pet-detail" class="pet-detail"></div></div>
 <section class="upcoming" aria-labelledby="upcoming-title"><div class="section-head"><div><p class="eyebrow">PARA TENER PRESENTE</p><h2 id="upcoming-title">Próximos cuidados</h2></div><p>Fechas que registraste con tu veterinario.</p></div><div id="upcoming-list"></div><p class="small">Los avisos se muestran aquí al entrar. Esta versión no envía correos automáticos.</p></section>
-</section></main>
+</div></section></main>
 <footer><a class="brand" href="index.html">huellitas.</a><p>Pequeños cuidados, grandes compañeros.</p><p>Tu cartilla personal acompaña la atención de tu veterinario.</p></footer>
 <dialog id="pet-dialog" aria-labelledby="pet-dialog-title"><form id="pet-form"><div class="dialog-head"><h2 id="pet-dialog-title">Agregar mascota</h2><button type="button" class="close" data-close aria-label="Cerrar">×</button></div><input name="id" type="hidden"><div class="form-grid">
 <label>Nombre<input name="nombre" maxlength="80" required autocomplete="off"></label>

@@ -28,6 +28,7 @@
   for(let offset=0;;offset+=1000){const rows=await result(client.from(name).select('*').eq('propietario_id',owner).order('id').range(offset,offset+999));all.push(...rows);if(rows.length<1000)return all;}
  }
  function clearPrivate(){
+  window.HuellitasAdopciones.clear();
   pets=[];records=[];documents=[];selected='';
   ['#pet-list','#pet-detail','#upcoming-list','#print-sheet'].forEach(s=>$(s).replaceChildren());
   $('#account-email').textContent='';
@@ -48,7 +49,8 @@
  async function setSession(session){
   const next=session?.user||null;
   if(next?.id!==user?.id){generation++;clearPrivate();}
-  user=next;$('#auth-panel').hidden=!!user&&!recovery;$('#account-panel').hidden=!user||recovery;
+  user=next;window.HuellitasAdopciones.session(client,recovery?null:user);
+  $('#auth-panel').hidden=!!user&&!recovery;$('#account-panel').hidden=!user||recovery;
   if(!user){loading=false;return;}
   $('#account-email').textContent=user.email||'Sesión iniciada';
   if(!recovery){try{await loadData();}catch(e){message($('#app-message'),explain(e),true);}}

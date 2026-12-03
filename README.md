@@ -74,3 +74,21 @@ Prueba de aceptación pendiente en el despliegue:
 - El PDF se genera con la función de impresión del navegador; las imágenes/PDF adjuntos se descargan por separado.
 - Las cartillas contienen información proporcionada por el dueño, sin validación veterinaria automática.
 - No se implementa eliminación de cuentas ni transferencia de mascotas.
+
+## Adopciones y backend de la entrega
+
+Abre `mascotas.html#adopciones`, inicia sesión y elige **Publicar mascota**. Los anuncios son visibles para usuarios autenticados. El contacto que el autor introduce forma parte del anuncio. Las cartillas veterinarias siguen siendo privadas.
+
+El frontend se sirve desde GitHub Pages. El backend usa Supabase Auth, PostgreSQL y Storage. La operación propia de publicación es `POST /rest/v1/rpc/huellitas_publicar_adopcion`. Su implementación está en [la migración de adopciones](supabase/migrations/202612030001_adopciones.sql). Para instalar en otro proyecto, aplica primero el esquema de las cartillas y después esta migración.
+
+| Riesgo del ejercicio | Control en adopciones |
+| --- | --- |
+| XSS | El navegador inserta nombres, contacto y descripción con textContent. |
+| Inyección SQL | La función recibe parámetros tipados y ejecuta SQL estático. |
+| IDOR | PostgreSQL comprueba la identidad y permite retirar un anuncio solo a su autor. |
+| Cargas de archivos | El navegador decodifica la foto y guarda únicamente los píxeles de una miniatura RGB de 128 × 128. La base valida alfabeto y longitud. |
+| Condición de carrera | Un bloqueo por cuenta serializa publicaciones. La clave de operación evita duplicados al reintentar y una restricción única limita las plazas por autor. |
+| Confusión de algoritmos JWT | La aplicación delega la verificación de la sesión a Supabase Auth. La función usa la identidad autenticada. |
+| SSRF y SSTI | El backend de anuncios no descarga URLs ni evalúa plantillas de usuario. |
+
+Para demostrarlo, publica con una cuenta, abre el anuncio con la segunda y consulta el contacto. La segunda cuenta puede leer el anuncio. El retiro corresponde al autor. La cartilla y los documentos de cada usuario siguen sujetos a sus propias políticas.
